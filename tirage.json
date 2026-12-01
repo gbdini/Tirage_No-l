@@ -1,0 +1,43 @@
+{
+ "version": 1,
+ "people": [
+  "Greg",
+  "Françoise",
+  "Morgan",
+  "Mauro",
+  "Francesca",
+  "Laurie"
+ ],
+ "entries": {
+  "Greg": {
+   "s": "jRi6YjgGkmazB0JSQ3PSrw==",
+   "i": "FI/d5liRxetO8zaF",
+   "c": "99lqPBEnM7gbcW60tiuBPIUh51pX9Q=="
+  },
+  "Françoise": {
+   "s": "096vXG8DxnSTw8F7pbSTyw==",
+   "i": "VHkWz7hAmXwPozyV",
+   "c": "2MhhcWaC8ENzqSc+l3Yy46+O/p3v"
+  },
+  "Morgan": {
+   "s": "6Vatlc4DGrbnQigY4dDULQ==",
+   "i": "MXGM8Do93xhYMGSN",
+   "c": "azpJwgvv9DdR3B0DwjpsPjygM89Zt0vYPw=="
+  },
+  "Mauro": {
+   "s": "7WegSP97CsgPLHlruT2FxA==",
+   "i": "0sYOydMD7e+wm2XY",
+   "c": "Imp8zdSohkrHXxia9N6YvGcY94E="
+  },
+  "Francesca": {
+   "s": "Aov7GgDukKTCSHhhsrZjiQ==",
+   "i": "U5I5D71mZaAv+C/A",
+   "c": "DpiUMRrL0ArOAjFpTrLr52m1u1sqcQBfRy4="
+  },
+  "Laurie": {
+   "s": "eh03cGlDtqe8hq4s0STsSg==",
+   "i": "V9cyKXg2vBuEK1CC",
+   "c": "9S7F6TQZVP+CqUWeIb5cvWxdQ/5QLw=="
+  }
+ }
+}

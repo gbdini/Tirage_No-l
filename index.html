@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tirage de Noël</title>
+<style>
+:root{--bg:#f5f7fa;--ink:#12263f;--mute:#5a6b80;--red:#c8102e;--line:#d5dce5;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1b2b;--ink:#eaf0f7;--mute:#9fb0c4;--red:#ff5a6e;--line:#2a3b52;--card:#16273b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;padding:48px 20px 64px}
+h1{font:700 2.2rem/1.1 Georgia,serif;margin:0 0 8px}
+p{margin:0 0 16px;color:var(--mute)}
+label{display:block;font-weight:600;margin:20px 0 6px}
+select,input{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+input{font-family:ui-monospace,monospace;letter-spacing:.04em}
+button{font:inherit;font-weight:600;margin-top:20px;padding:11px 20px;border:0;border-radius:6px;background:var(--red);color:#fff;cursor:pointer}
+select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#err{color:var(--red);font-weight:600;margin-top:16px}
+#res{margin-top:32px;padding:24px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;animation:rev .6s ease-out}
+#res b{display:block;font:700 2.6rem/1.1 Georgia,serif;margin-top:6px}
+@keyframes rev{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#res{animation:none}}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Tirage de Noël</h1>
+<p>Choisis ton prénom et saisis le code qu'on t'a envoyé en privé. Tu découvriras à qui offrir un cadeau.</p>
+
+<form id="f">
+<label for="who">Ton prénom</label>
+<select id="who" required><option value="">Chargement…</option></select>
+<label for="code">Ton code personnel</label>
+<input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx-xxxx" required>
+<button type="submit">Découvrir</button>
+</form>
+
+<p id="err" role="alert"></p>
+<section id="res" hidden aria-live="polite">Tu offres un cadeau à<b id="name"></b></section>
+<p id="note" hidden style="margin-top:20px">Garde ce nom pour toi. Tu peux fermer cette page : elle ne garde rien en mémoire.</p>
+</main>
+<script>
+const enc = new TextEncoder();
+const $ = s => document.querySelector(s);
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let data = null;
+
+async function deriveKey(code, salt){
+  const km = await crypto.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt, iterations: 300000, hash: 'SHA-256' },
+    km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+
+fetch('tirage.json', { cache: 'no-store' })
+  .then(r => { if (!r.ok) throw 0; return r.json(); })
+  .then(d => {
+    data = d;
+    $('#who').innerHTML = '<option value="">Choisis ton prénom</option>' +
+      d.people.map(n => { const o = document.createElement('option'); o.value = o.textContent = n; return o.outerHTML; }).join('');
+  })
+  .catch(() => { $('#who').innerHTML = '<option value="">—</option>'; $('#err').textContent = 'Le fichier tirage.json est introuvable. Préviens l’organisateur.'; });
+
+$('#f').onsubmit = async e => {
+  e.preventDefault();
+  $('#err').textContent = '';
+  $('#res').hidden = $('#note').hidden = true;
+  const who = $('#who').value;
+  const code = $('#code').value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (!data || !who || !data.entries[who]) return;
+  const en = data.entries[who];
+  try {
+    const key = await deriveKey(code, unb64(en.s));
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(en.i), additionalData: enc.encode(who) }, key, unb64(en.c));
+    $('#name').textContent = new TextDecoder().decode(pt);
+    $('#res').hidden = $('#note').hidden = false;
+    $('#code').value = '';
+  } catch {
+    $('#err').textContent = 'Code incorrect pour ce prénom. Vérifie le prénom et recopie le code.';
+  }
+};
+</script>
+</body>
+</html>
